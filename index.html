@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7dfe9">
+  <title>Pip Calculator</title>
+  <style>
+    :root {
+      --bg: linear-gradient(180deg, #fff8fc 0%, #f9f3ff 52%, #fffefe 100%);
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: rgba(255, 255, 255, 0.96);
+      --text: #4d4152;
+      --muted: #86748d;
+      --accent: #df9fc3;
+      --accent-deep: #c481ad;
+      --accent-soft: #f8dce9;
+      --lavender: #e7ddfb;
+      --lavender-deep: #b29ae2;
+      --border: rgba(197, 165, 208, 0.24);
+      --shadow: 0 18px 50px rgba(192, 152, 183, 0.18);
+      --shadow-soft: 0 10px 30px rgba(209, 177, 205, 0.14);
+      --danger: #c85d7d;
+      --success: #7f5fb2;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --input-height: 58px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      background: #fff8fc;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(248, 220, 233, 0.9), transparent 35%),
+        radial-gradient(circle at top right, rgba(231, 221, 251, 0.88), transparent 32%),
+        var(--bg);
+      padding: calc(18px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(10px);
+      opacity: 0.52;
+      z-index: 0;
+    }
+
+    body::before {
+      top: 72px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(248, 212, 229, 0.95), rgba(248, 212, 229, 0));
+    }
+
+    body::after {
+      bottom: 70px;
+      left: -75px;
+      background: radial-gradient(circle, rgba(219, 207, 252, 0.95), rgba(219, 207, 252, 0));
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    .hero,
+    .card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 7vw, 42px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 34ch;
+    }
+
+    .shell {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6d5c75;
+      padding-left: 4px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: var(--input-height);
+      border: 1px solid rgba(205, 180, 218, 0.3);
+      border-radius: var(--radius-md);
+      background: var(--panel-strong);
+      color: var(--text);
+      padding: 16px 16px;
+      font-size: 16px;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      padding-right: 48px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--accent-deep) 50%),
+        linear-gradient(135deg, var(--accent-deep) 50%, transparent 50%);
+      background-position:
+        calc(100% - 22px) calc(50% - 4px),
+        calc(100% - 16px) calc(50% - 4px);
+      background-size: 7px 7px, 7px 7px;
+      background-repeat: no-repeat;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(196, 129, 173, 0.75);
+      box-shadow: 0 0 0 4px rgba(223, 159, 195, 0.16);
+      transform: translateY(-1px);
+    }
+
+    input::placeholder {
+      color: #b39aac;
+    }
+
+    .helper {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      padding-left: 4px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: rgba(200, 93, 125, 0.1);
+      border: 1px solid rgba(200, 93, 125, 0.18);
+      color: var(--danger);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      min-height: 56px;
+      border: 0;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--lavender-deep) 100%);
+      box-shadow: 0 14px 32px rgba(188, 133, 183, 0.28);
+    }
+
+    .secondary {
+      color: #6d5c75;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(205, 180, 218, 0.28);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .results-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(253, 246, 252, 0.96)),
+        white;
+    }
+
+    .results-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -45px auto;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 208, 226, 0.8), rgba(242, 208, 226, 0));
+      pointer-events: none;
+    }
+
+    .total-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(248, 220, 233, 0.7);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .total-amount {
+      margin: 14px 0 18px;
+      font-size: clamp(34px, 8vw, 48px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      font-weight: 900;
+      color: #5b4860;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(222, 203, 231, 0.28);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #5a4b63;
+    }
+
+    .explanation {
+      margin: 16px 0 0;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(248, 220, 233, 0.42), rgba(231, 221, 251, 0.36));
+      color: #66556f;
+      font-size: 14px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .card,
+      .hero {
+        padding: 24px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero,
+      .card {
+        animation: fadeUp 0.5s ease both;
+      }
+
+      .card:nth-of-type(2) {
+        animation-delay: 0.08s;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="eyebrow">USD Account Pip Calculator</div>
+      <h1>Calculate pip value beautifully.</h1>
+      <p class="subtitle">
+        Quick, elegant, and made for mobile. Enter your trade details to see pip value, total dollar impact, and the exact formula used.
+      </p>
+    </section>
+
+    <div class="shell">
+      <section class="card">
+        <div class="section-title">
+          <h2>Trade Inputs</h2>
+          <span>Mobile-first</span>
+        </div>
+
+        <div id="errorBanner" class="error-banner" role="alert" aria-live="polite"></div>
+
+        <form id="calculatorForm" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="instrument">Instrument</label>
+              <div class="input-wrap">
+                <select id="instrument" name="instrument" required>
+                  <option value="">Select an instrument</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="lotSize">Lot Size</label>
+              <div class="input-wrap">
+                <input id="lotSize" name="lotSize" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1.00" required>
+              </div>
+              <div class="helper">Standard forex lot = 100,000 units. XAUUSD standard lot = 100 oz.</div>
+            </div>
+
+            <div class="field">
+              <label for="pipAmount">Pip Amount</label>
+              <div class="input-wrap">
+                <input id="pipAmount" name="pipAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 25" required>
+              </div>
+            </div>
+
+            <div id="priceField" class="field hidden">
+              <label for="marketPrice">Current Market Price</label>
+              <div class="input-wrap">
+                <input id="marketPrice" name="marketPrice" type="number" inputmode="decimal" min="0" step="0.00001" placeholder="Required when USD is base currency">
+              </div>
+              <div class="helper">Used for pairs like USDJPY, USDCHF, and USDCAD.</div>
+            </div>
+
+            <div id="conversionField" class="field hidden">
+              <label for="conversionRate">Quote Currency to USD Conversion Rate</label>
+              <div class="input-wrap">
+                <input id="conversionRate" name="conversionRate" type="number" inputmode="decimal" min="0" step="0.00001" placeholder="Required for cross pairs">
+              </div>
+              <div class="helper">Enter how much 1 quote currency unit is worth in USD.</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Calculate</button>
+            <button class="secondary" type="button" id="resetButton">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card results-card">
+        <div class="section-title">
+          <h2>Results</h2>
+          <span>Clear + instant</span>
+        </div>
+
+        <div id="resultsContent">
+          <p class="empty-state">
+            Your calculation will appear here with pip value in USD, total trade impact, pip size, units controlled, and a short explanation.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <p class="footer-note">Built for quick use on iPhone Safari with large tap targets, safe-area spacing, and simple trade math.</p>
+  </main>
+
+  <script>
+    const instruments = [
+      { group: "MAJORS", items: ["EURUSD", "GBPUSD", "AUDUSD", "NZDUSD", "USDJPY", "USDCHF", "USDCAD"] },
+      { group: "JPY CROSSES", items: ["EURJPY", "GBPJPY", "AUDJPY", "CADJPY", "CHFJPY", "NZDJPY"] },
+      { group: "EUR CROSSES", items: ["EURGBP", "EURCHF", "EURCAD", "EURAUD", "EURNZD"] },
+      { group: "GBP CROSSES", items: ["GBPCHF", "GBPCAD", "GBPAUD", "GBPNZD"] },
+      { group: "AUD / NZD / CAD / CHF CROSSES", items: ["AUDCAD", "AUDCHF", "AUDNZD", "NZDCAD", "NZDCHF", "CADCHF"] },
+      { group: "COMMODITY", items: ["XAUUSD"] }
+    ];
+
+    const instrumentSelect = document.getElementById("instrument");
+    const form = document.getElementById("calculatorForm");
+    const resetButton = document.getElementById("resetButton");
+    const errorBanner = document.getElementById("errorBanner");
+    const resultsContent = document.getElementById("resultsContent");
+    const priceField = document.getElementById("priceField");
+    const conversionField = document.getElementById("conversionField");
+    const marketPriceInput = document.getElementById("marketPrice");
+    const conversionRateInput = document.getElementById("conversionRate");
+
+    function populateInstruments() {
+      instruments.forEach((section) => {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = section.group;
+
+        section.items.forEach((symbol) => {
+          const option = document.createElement("option");
+          option.value = symbol;
+          option.textContent = symbol;
+          optgroup.appendChild(option);
+        });
+
+        instrumentSelect.appendChild(optgroup);
+      });
+    }
+
+    function parseInstrument(symbol) {
+      if (symbol === "XAUUSD") {
+        return {
+          symbol,
+          type: "commodity",
+          base: "XAU",
+          quote: "USD",
+          pipSize: 0.01,
+          standardUnits: 100
+        };
+      }
+
+      const base = symbol.slice(0, 3);
+      const quote = symbol.slice(3, 6);
+      const isJpyPair = quote === "JPY";
+
+      return {
+        symbol,
+        type: "forex",
+        base,
+        quote,
+        pipSize: isJpyPair ? 0.01 : 0.0001,
+        standardUnits: 100000
+      };
+    }
+
+    function getRequirements(meta) {
+      if (meta.quote === "USD") {
+        return { needsMarketPrice: false, needsConversionRate: false };
+      }
+
+      if (meta.base === "USD") {
+        return { needsMarketPrice: true, needsConversionRate: false };
+      }
+
+      return { needsMarketPrice: false, needsConversionRate: true };
+    }
+
+    function toggleConditionalFields() {
+      const selected = instrumentSelect.value;
+      if (!selected) {
+        priceField.classList.add("hidden");
+        conversionField.classList.add("hidden");
+        marketPriceInput.required = false;
+        conversionRateInput.required = false;
+        return;
+      }
+
+      const meta = parseInstrument(selected);
+      const requirements = getRequirements(meta);
+
+      priceField.classList.toggle("hidden", !requirements.needsMarketPrice);
+      conversionField.classList.toggle("hidden", !requirements.needsConversionRate);
+      marketPriceInput.required = requirements.needsMarketPrice;
+      conversionRateInput.required = requirements.needsConversionRate;
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 4
+      }).format(value);
+    }
+
+    function formatNumber(value, maximumFractionDigits = 4) {
+      return new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits
+      }).format(value);
+    }
+
+    function showError(message) {
+      errorBanner.textContent = message;
+      errorBanner.style.display = "block";
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.style.display = "none";
+    }
+
+    function renderResults(data) {
+      resultsContent.innerHTML = `
+        <div class="total-pill">Total Dollar Amount</div>
+        <div class="total-amount">${formatMoney(data.totalDollarAmount)}</div>
+        <div class="results-grid">
+          <div class="metric">
+            <span class="metric-label">Pip Value in USD</span>
+            <span class="metric-value">${formatMoney(data.pipValueUsd)}</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Pip Size</span>
+            <span class="metric-value">${data.pipSize.toFixed(data.pipSize < 0.01 ? 4 : 2)}</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Units Controlled</span>
+            <span class="metric-value">${formatNumber(data.unitsControlled, 2)}</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Lot Standard</span>
+            <span class="metric-value">${formatNumber(data.standardUnits, 0)}</span>
+          </div>
+        </div>
+        <p class="explanation">${data.explanation}</p>
+      `;
+    }
+
+    function resetResults() {
+      resultsContent.innerHTML = `
+        <p class="empty-state">
+          Your calculation will appear here with pip value in USD, total trade impact, pip size, units controlled, and a short explanation.
+        </p>
+      `;
+    }
+
+    function calculate(event) {
+      event.preventDefault();
+      clearError();
+
+      const instrument = instrumentSelect.value;
+      const lotSize = Number(document.getElementById("lotSize").value);
+      const pipAmount = Number(document.getElementById("pipAmount").value);
+      const marketPrice = Number(marketPriceInput.value);
+      const conversionRate = Number(conversionRateInput.value);
+
+      if (!instrument) {
+        showError("Please choose an instrument.");
+        return;
+      }
+
+      if (!Number.isFinite(lotSize) || lotSize <= 0) {
+        showError("Please enter a valid lot size greater than 0.");
+        return;
+      }
+
+      if (!Number.isFinite(pipAmount) || pipAmount < 0) {
+        showError("Please enter a valid pip amount of 0 or more.");
+        return;
+      }
+
+      const meta = parseInstrument(instrument);
+      const requirements = getRequirements(meta);
+      const unitsControlled = lotSize * meta.standardUnits;
+      const pipValueInQuote = unitsControlled * meta.pipSize;
+
+      let pipValueUsd;
+      let explanation;
+
+      if (requirements.needsMarketPrice) {
+        if (!Number.isFinite(marketPrice) || marketPrice <= 0) {
+          showError("Current market price is required for instruments where USD is the base currency.");
+          return;
+        }
+
+        pipValueUsd = pipValueInQuote / marketPrice;
+        explanation = `${instrument} has USD as the base currency, so the pip value starts in ${meta.quote}. The calculation is ${formatNumber(unitsControlled, 2)} x ${meta.pipSize.toFixed(meta.pipSize < 0.01 ? 4 : 2)} = ${formatNumber(pipValueInQuote, 4)} ${meta.quote} per pip, then ${formatNumber(pipValueInQuote, 4)} / ${formatNumber(marketPrice, 5)} = ${formatNumber(pipValueUsd, 4)} USD per pip.`;
+      } else if (requirements.needsConversionRate) {
+        if (!Number.isFinite(conversionRate) || conversionRate <= 0) {
+          showError("Quote currency to USD conversion rate is required for cross pairs.");
+          return;
+        }
+
+        pipValueUsd = pipValueInQuote * conversionRate;
+        explanation = `${instrument} is a cross pair, so the pip value is first calculated in ${meta.quote}. The calculation is ${formatNumber(unitsControlled, 2)} x ${meta.pipSize.toFixed(meta.pipSize < 0.01 ? 4 : 2)} = ${formatNumber(pipValueInQuote, 4)} ${meta.quote} per pip, then ${formatNumber(pipValueInQuote, 4)} x ${formatNumber(conversionRate, 5)} = ${formatNumber(pipValueUsd, 4)} USD per pip.`;
+      } else {
+        pipValueUsd = pipValueInQuote;
+        explanation = `${instrument} is quoted directly in USD, so the pip value is already in dollars. The calculation is ${formatNumber(unitsControlled, 2)} x ${meta.pipSize.toFixed(meta.pipSize < 0.01 ? 4 : 2)} = ${formatNumber(pipValueUsd, 4)} USD per pip.`;
+      }
+
+      const totalDollarAmount = pipValueUsd * pipAmount;
+
+      renderResults({
+        pipValueUsd,
+        totalDollarAmount,
+        pipSize: meta.pipSize,
+        unitsControlled,
+        standardUnits: meta.standardUnits,
+        explanation
+      });
+    }
+
+    function resetForm() {
+      form.reset();
+      clearError();
+      toggleConditionalFields();
+      resetResults();
+    }
+
+    instrumentSelect.addEventListener("change", () => {
+      clearError();
+      toggleConditionalFields();
+    });
+
+    form.addEventListener("submit", calculate);
+    resetButton.addEventListener("click", resetForm);
+
+    populateInstruments();
+    toggleConditionalFields();
+  </script>
+</body>
+</html>
